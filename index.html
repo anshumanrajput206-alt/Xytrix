@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Xytrix — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800&family=Rubik+Mono+One&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{font-family:Montserrat,system-ui,Segoe UI,Roboto,Arial; background:black; color:white; -webkit-font-smoothing:antialiased;}
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1200px;margin:0 auto;padding:28px}
+
+    header{background:linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.35)); position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(255,255,255,0.06); box-shadow:0 0 20px rgba(255,255,255,0.1)}
+    .nav{display:flex;align-items:center;gap:24px;padding:14px 0}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#ffffff,#f0f0f0);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(255,255,255,0.25), 0 0 30px rgba(255,255,255,0.5)}
+    .logo img{width:44px;height:44px;border-radius:8px;object-fit:cover}
+    .site-name{font-weight:800;color:#ffffff;font-family:Rubik Mono One, sans-serif;font-size:22px;letter-spacing:1px; text-shadow:0 0 10px rgba(255,255,255,0.5), 0 0 20px rgba(255,255,255,0.3)}
+    nav ul{display:flex;gap:18px;list-style:none;align-items:center}
+    nav li{cursor:pointer;padding:8px 10px;border-radius:8px}
+    nav li:hover{background:rgba(255,255,255,0.02); box-shadow:0 0 10px rgba(255,255,255,0.2)}
+    .cta{margin-left:auto;display:flex;gap:12px}
+    .btn{padding:10px 16px;border-radius:10px;font-weight:600;border:none;cursor:pointer}
+    .btn-primary{background:#2f62ff;color:white;box-shadow:0 6px 18px rgba(47,98,255,0.18), 0 0 20px rgba(47,98,255,0.3)}
+    .btn-add{background:linear-gradient(90deg,#ffffff,#f0f0f0);color:black;padding:10px 18px;transition:all 0.3s ease; box-shadow:0 0 20px rgba(255,255,255,0.3)}
+    .btn-add:hover{box-shadow:0 0 18px rgba(255,255,255,0.4),0 0 30px rgba(255,255,255,0.2), 0 0 50px rgba(255,255,255,0.5)}
+
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:40px;align-items:center;padding:64px 0}
+    .hero-left h1{font-size:64px;color:#ff4f4f;margin-bottom:12px;font-family:Rubik Mono One; text-shadow:0 0 20px rgba(255,79,79,0.8), 0 0 40px rgba(255,79,79,0.5), 0 0 60px rgba(255,79,79,0.3); animation: slideInLeft 1s ease-out}
+    .hero-left p{max-width:640px;color:#cfcfcf;line-height:1.6;margin-bottom:24px; animation: fadeInUp 1.2s ease-out 0.3s both}
+    .hero-actions{display:flex;gap:12px; animation: fadeInUp 1.4s ease-out 0.6s both}
+    .card-ghost{background:linear-gradient(135deg, rgba(255,75,75,0.1), rgba(241,51,51,0.05));border:1px solid rgba(255,75,75,0.2);padding:14px 18px;border-radius:12px;color:#ff6b6b;font-weight:600;box-shadow:0 4px 12px rgba(255,75,75,0.15), 0 0 20px rgba(255,75,75,0.3);transition:all 0.3s ease}
+    .card-ghost:hover{background:linear-gradient(135deg, rgba(255,75,75,0.2), rgba(241,51,51,0.1));border-color:rgba(255,75,75,0.4);box-shadow:0 6px 20px rgba(255,75,75,0.3), 0 0 30px rgba(255,75,75,0.2), 0 0 50px rgba(255,75,75,0.5);transform:translateY(-2px)}
+
+    .device{height:360px;background:linear-gradient(135deg, rgba(200,20,20,0.06), rgba(0,0,0,0.3));border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 30px 80px rgba(0,0,0,0.6), 0 0 40px rgba(255,0,0,0.1);position:relative;overflow:hidden}
+    .device .mock{width:320px;height:540px;background:#090909;border-radius:20px;padding:18px;color:#fff;transform:rotate(-12deg) translateX(24px);box-shadow:0 18px 50px rgba(0,0,0,0.6), 0 0 30px rgba(255,0,0,0.1);display:flex;flex-direction:column;justify-content:center;align-items:center;}
+    .floating { animation:float 3s ease-in-out infinite; }
+    @keyframes float { 0%,100% {transform:rotate(-12deg) translateX(24px) translateY(0);} 50% {transform:rotate(-12deg) translateX(24px) translateY(-18px);} }
+
+    .page{display:none;opacity:0;transform:translateY(8px);transition:all .36s ease}
+    .page.active{display:block;opacity:1;transform:none}
+
+    .oauth-card{
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      background:linear-gradient(180deg,rgba(30,30,30,0.9),rgba(15,15,15,0.9));
+      padding:40px;border-radius:20px;max-width:400px;margin:100px auto;
+      box-shadow:0 0 40px rgba(255,0,0,0.08),0 0 80px rgba(255,0,0,0.06), 0 0 100px rgba(255,0,0,0.05);
+      text-align:center;animation:fadeIn .8s ease;
+    }
+    .oauth-card img{width:120px;height:120px;border-radius:50%;margin-bottom:20px;box-shadow:0 0 30px rgba(255,0,0,0.3), 0 0 50px rgba(255,0,0,0.2)}
+    .oauth-card h2{font-size:28px;color:#ff6b6b;margin-bottom:8px;font-family:Rubik Mono One; text-shadow:0 0 10px rgba(255,107,107,0.5)}
+    .oauth-card p{color:#ccc;font-size:15px;margin-bottom:24px;line-height:1.5}
+    .oauth-btn{background:linear-gradient(90deg,#ff4b4b,#f13);color:#fff;font-weight:700;padding:12px 26px;border:none;border-radius:10px;cursor:pointer;transition:0.3s all; box-shadow:0 0 20px rgba(255,75,75,0.3)}
+    .oauth-btn:hover{box-shadow:0 0 15px rgba(255,50,50,0.4), 0 0 30px rgba(255,50,50,0.6)}
+    .oauth-footer{margin-top:20px;color:#666;font-size:13px}
+
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    @keyframes slideInLeft{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+    footer{padding:40px 0;color:#bdbdbd;text-align:center;border-top:1px solid rgba(255,255,255,0.03);margin-top:50px; box-shadow:0 0 20px rgba(255,0,0,0.05)}
+    .command-box{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);padding:10px 15px;border-radius:8px;margin:5px;display:inline-block;font-size:12px;color:#ccc;transition:all 0.3s ease}
+    .command-box:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,107,107,0.3);color:#ff6b6b; box-shadow:0 0 10px rgba(255,107,107,0.2)}
+    .pricing-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:40px}
+    .plan-box{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);padding:20px;border-radius:12px;text-align:center; box-shadow:0 0 20px rgba(255,0,0,0.05); transition:all 0.3s ease}
+    .plan-box:hover{box-shadow:0 0 30px rgba(255,0,0,0.1), 0 0 50px rgba(255,0,0,0.08)}
+    .plus{background:linear-gradient(135deg,#ff6b6b,#ff4b4b);border-color:#ff6b6b; box-shadow:0 0 30px rgba(255,107,107,0.3)}
+    .pro{background:linear-gradient(135deg,#4caf50,#66bb6a);border-color:#4caf50; box-shadow:0 0 30px rgba(76,175,80,0.3)}
+    .no-prefix{background:linear-gradient(135deg,#2196f3,#42a5f5);border-color:#2196f3; box-shadow:0 0 30px rgba(33,150,243,0.3)}
+    .vanity{background:linear-gradient(135deg,#ff9800,#ffb74d);border-color:#ff9800; box-shadow:0 0 30px rgba(255,152,0,0.3)}
+    .popular,.best-value,.smooth,.protect{background:#f4c64c;color:#000;padding:5px 10px;border-radius:4px;font-size:12px;font-weight:bold;margin-bottom:10px;display:inline-block; box-shadow:0 0 10px rgba(244,198,76,0.3)}
+    .price{font-size:32px;font-weight:bold;color:#fff;margin:10px 0; text-shadow:0 0 15px rgba(255,255,255,0.5)}
+    .duration{color:#ccc;margin-bottom:15px}
+    .plan-box ul{list-style:none;padding:0;margin:15px 0}
+    .plan-box li{color:#ccc;margin:5px 0}
+    .plan-box p{color:#ccc;margin:10px 0;line-height:1.5}
+    .buy-btn{background:linear-gradient(90deg,#00d4ff,#00b8e6);color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;margin-top:15px;transition:0.3s ease; box-shadow:0 0 20px rgba(0,212,255,0.3)}
+    .buy-btn:hover{box-shadow:0 0 15px rgba(0,184,230,0.4), 0 0 30px rgba(0,184,230,0.6), 0 0 50px rgba(0,184,230,0.8)}
+    @media (max-width:1000px){.hero{grid-template-columns:1fr;}.device{display:none}}
+
+    .dashboard-header{text-align:center;margin-bottom:40px}
+    .dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:24px;margin-top:40px}
+    .dashboard-card{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);padding:24px;border-radius:16px; box-shadow:0 0 20px rgba(255,0,0,0.05); transition:all 0.3s ease}
+    .dashboard-card:hover{box-shadow:0 0 30px rgba(255,0,0,0.1), 0 0 50px rgba(255,0,0,0.08);transform:translateY(-2px)}
+    .dashboard-card h3{color:#ff6b6b;margin-bottom:20px;font-size:20px;font-weight:600; text-shadow:0 0 10px rgba(255,107,107,0.5)}
+
+    .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+    .stat-item{text-align:center;padding:16px;background:linear-gradient(135deg, rgba(255,107,107,0.1), rgba(255,107,107,0.05));border-radius:12px;border:1px solid rgba(255,107,107,0.2)}
+    .stat-number{font-size:28px;font-weight:800;color:#ff6b6b;margin-bottom:4px; text-shadow:0 0 15px rgba(255,107,107,0.8)}
+    .stat-label{color:#ccc;font-size:12px;text-transform:uppercase;letter-spacing:1px}
+
+    .actions-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .action-btn{display:flex;align-items:center;gap:10px;padding:14px;background:linear-gradient(135deg, rgba(255,107,107,0.1), rgba(255,107,107,0.05));border:1px solid rgba(255,107,107,0.2);border-radius:10px;color:#ff6b6b;font-weight:600;cursor:pointer;transition:all 0.3s ease;text-align:left}
+    .action-btn:hover{background:linear-gradient(135deg, rgba(255,107,107,0.2), rgba(255,107,107,0.1));border-color:rgba(255,107,107,0.4);box-shadow:0 0 20px rgba(255,107,107,0.3);transform:translateY(-2px)}
+    .action-icon{font-size:18px}
+
+    .activity-feed{max-height:300px;overflow-y:auto;padding-right:8px}
+    .activity-feed::-webkit-scrollbar{width:4px}
+    .activity-feed::-webkit-scrollbar-track{background:rgba(255,255,255,0.05)}
+    .activity-feed::-webkit-scrollbar-thumb{background:#ff6b6b;border-radius:2px}
+    .activity-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+    .activity-item:last-child{border-bottom:none}
+    .activity-icon{font-size:20px;min-width:20px;text-align:center}
+    .activity-content{flex:1}
+    .activity-text{color:#eee;font-size:14px;line-height:1.4}
+    .activity-text strong{color:#ff6b6b}
+    .activity-time{color:#888;font-size:11px;margin-top:2px}
+
+    .status-indicators{display:flex;flex-direction:column;gap:12px}
+    .status-item{display:flex;align-items:center;gap:10px}
+    .status-dot{width:8px;height:8px;border-radius:50%;position:relative}
+    .status-dot.online{background:#4caf50;box-shadow:0 0 10px rgba(76,175,80,0.5)}
+    .status-dot.warning{background:#ff9800;box-shadow:0 0 10px rgba(255,152,0,0.5)}
+    .status-item span{color:#ccc;font-size:14px}
+
+    @media (max-width:768px){
+      .dashboard-grid{grid-template-columns:1fr}
+      .stats-grid{grid-template-columns:1fr}
+      .actions-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo" aria-hidden>
+          <img src="https://cdn.discordapp.com/attachments/1434491538335072389/1434698903642701979/Black_and_White_X_Letter_Digital_Company_Logo_20251024_223303_0000.jpg?ex=690946fa&is=6907f57a&hm=10c286e2e21aaf8a3940747937a2fe597b43bbebe79d87c3216dcea8fd3a4889&" alt="Xytrix Logo">
+        </div>
+        <div class="site-name">Xytrix</div>
+      </div>
+      <nav>
+        <ul>
+          <li data-page="home">Home</li>
+          <li data-page="dashboard">Dashboard</li>
+          <li data-page="commands">Commands</li>
+          <li data-page="premium">Premium</li>
+          <li data-page="support">Support</li>
+          <li data-page="developers">Developers</li>
+        </ul>
+      </nav>
+      <div class="cta">
+        <button class="btn btn-primary" id="loginBtn">Login</button>
+        <button class="btn btn-add" id="addBtn">Add to Server</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Home -->
+    <section id="home" class="page active hero">
+      <div class="hero-left">
+        <h1>Xytrix</h1>
+        <p>Secure your Discord server with the power of Xytrix. Manage moderation, premium features, and a beautiful dashboard to control everything in one place.</p>
+        <div class="hero-actions">
+          <button class="btn card-ghost" id="addHome">Add to Discord</button>
+          <button class="btn card-ghost" id="goDashboard">Go to Dashboard</button>
+        </div>
+      </div>
+      <div class="device">
+        <div class="mock floating">
+          <div class="title">XYTRIX</div>
+          <div class="ver">v1.0</div>
+          <div style="background:linear-gradient(90deg,#111,#050505);padding:12px;border-radius:10px;min-height:200px;display:flex;flex-direction:column;gap:10px;width:100%">
+            <div class="tile">Security • Automod</div>
+            <div class="tile">Giveaways• Utilities</div>
+            <div class="tile">Moderation • Tickets</div>
+            <div class="bottom"><div style="opacity:.8">Connected</div><div style="background:#111;padding:6px 8px;border-radius:8px">Manage</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard Page -->
+    <section id="dashboard" class="page">
+      <div class="oauth-card">
+        <img src="https://cdn.discordapp.com/attachments/1434491538335072389/1434698903642701979/Black_and_White_X_Letter_Digital_Company_Logo_20251024_223303_0000.jpg?ex=690946fa&is=6907f57a&hm=10c286e2e21aaf8a3940747937a2fe597b43bbebe79d87c3216dcea8fd3a4889&" alt="Xytrix Bot">
+        <h2>Xytrix</h2>
+        <p>Secure your Discord server with the power of Xytrix. Log in to continue to your dashboard.</p>
+        <a href="https://discord.com/oauth2/authorize?client_id=1430983658214260796" target="_blank">
+          <button class="oauth-btn">Add Me</button>
+        </a>
+        <div class="oauth-footer">Protected by Discord OAuth 2.0</div>
+      </div>
+
+      <div class="dashboard-header">
+        <h1 style="color:#ff6b6b;font-family:Rubik Mono One;font-size:48px;margin-bottom:12px;">DASHBOARD</h1>
+        <p style="color:#ccc;font-size:18px;">Manage your server with powerful tools and insights</p>
+      </div>
+
+      <div class="dashboard-grid">
+
+        <!-- Quick Actions -->
+        <div class="dashboard-card actions-card">
+          <h3>Quick Actions</h3>
+          <div class="actions-grid">
+            <button class="action-btn">
+              <span class="action-icon">🔒</span>
+              <span>Antinuke</span>
+            </button>
+            <button class="action-btn">
+              <span class="action-icon">📊</span>
+              <span>Tickets</span>
+            </button>
+            <button class="action-btn">
+              <span class="action-icon">⚙️</span>
+              <span>Server activity</span>
+            </button>
+            <button class="action-btn">
+              <span class="action-icon">🚫</span>
+              <span>Moderation</span>
+            </button>
+            <button class="action-btn">
+              <span class="action-icon">🔐</span>
+              <span> Automod Control</span>
+            </button>
+            <button class="action-btn">
+              <span class="action-icon">🎫</span>
+              <span>Tickets</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="dashboard-card activity-card">
+          <h3>Recent Activity</h3>
+          <div class="activity-feed">
+            <div class="activity-item">
+              <div class="activity-icon">👤</div>
+              <div class="activity-content">
+                <div class="activity-text">New member joined: <strong>@User123</strong></div>
+                <div class="activity-time">2 minutes ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon">🚫</div>
+              <div class="activity-content">
+                <div class="activity-text">Auto-mod blocked spam message</div>
+                <div class="activity-time">5 minutes ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon">🎵</div>
+              <div class="activity-content">
+                <div class="activity-text">Music bot started playing in #music</div>
+                <div class="activity-time">12 minutes ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon">⚠️</div>
+              <div class="activity-content">
+                <div class="activity-text">User warned for inappropriate content</div>
+                <div class="activity-time">18 minutes ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon">🎫</div>
+              <div class="activity-content">
+                <div class="activity-text">New support ticket created</div>
+                <div class="activity-time">25 minutes ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Server Status -->
+        <div class="dashboard-card status-card">
+          <h3>Server Status</h3>
+          <div class="status-indicators">
+            <div class="status-item">
+              <div class="status-dot online"></div>
+              <span>Anti-Nuke Protection</span>
+            </div>
+            <div class="status-item">
+              <div class="status-dot online"></div>
+              <span>Auto-Moderation</span>
+            </div>
+            <div class="status-item">
+              <div class="status-dot online"></div>
+              <span>Giveaways</span>
+            </div>
+            <div class="status-item">
+              <div class="status-dot warning"></div>
+              <span>Backup System</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="commands" class="page" style="text-align: center;">
+      <h1 style="color:#ff6b6b;font-family:Rubik Mono One;font-size:64px;margin-bottom:12px;">COMMAND</h1>
+      <p style="color:#ccc">Explore all available commands by category</p>
+      <div style="margin-bottom:20px;">
+        <input type="text" id="searchCommands" placeholder="Search commands..." style="padding:10px;border:1px solid rgba(255,107,107,0.3);border-radius:8px;background:rgba(0,0,0,0.5);color:#fff;width:300px;margin-right:10px;">
+        <select id="categorySelect" style="padding:10px;border:1px solid rgba(255,107,107,0.3);border-radius:8px;background:rgba(0,0,0,0.5);color:#fff;">
+          <option value="">Select Category</option>
+          <option value="AntiNuke">AntiNuke</option>
+          <option value="Moderation">Moderation</option>
+          <option value="Utility">Utility</option>
+          <option value="Welcomer">Welcomer</option>
+          <option value="Ticket">Ticket</option>
+          <option value="Reaction Role">Reaction Role</option>
+          <option value="AI">AI</option>
+          <option value="Voice">Voice</option>
+          <option value="Customrole">Customrole</option>
+          <option value="Logging">Logging</option>
+          <option value="Server Activity">Server Activity</option>
+          <option value="Sticky Message">Sticky Message</option>
+          <option value="Advance Automod">Advance Automod</option>
+          <option value="Giveaway">Giveaway</option>
+          <option value="Autorespond">Autorespond</option>
+          <option value="Fun">Fun</option>
+        </select>
+      </div>
+      <div id="commandsList" style="color:#ccc;font-size:14px;line-height:1.6;"></div>
+    </section>
+
+    <section id="premium" class="page" style="text-align: center;">
+      <h1 style="color:#ff6b6b;font-family:Rubik Mono One;font-size:64px;margin-bottom:12px;">XYTRIX PREMIUM</h1>
+      <p style="color:#ccc">Unlock advanced security, moderation, and entertainment features for your Discord server.</p>
+      <div class="pricing-plans">
+        <div class="plan-box pro">
+          <h3>Pro Plan</h3>
+          <div class="best-value">Best Value</div>
+          <div class="price" id="pro-price">₹149</div>
+          <select id="pro-duration" style="padding:10px;border:1px solid rgba(255,107,107,0.3);border-radius:8px;background:rgba(0,0,0,0.5);color:#fff;width:100%;margin:10px 0;">
+            <option value="1month" data-price="149">1 Month</option>
+            <option value="3month" data-price="249">3 Month</option>
+            <option value="6month" data-price="399">6 Month</option>
+            <option value="lifetime" data-price="699">Lifetime</option>
+          </select>
+          <ul>
+            <li>Limit System (advanced security)</li>
+            <li>Automod (Anti Token Spam)</li>
+            <li>Secure Channel Protection</li>
+            <li>Camera Enforcement</li>
+            <li>Auto Emergency Mode</li>
+            <li>Vanity Protection</li>
+            <li>No-Prefix Access</li>
+            <li>24/7 Priority Support</li>
+          </ul>
+          <button class="buy-btn" data-plan="pro">Buy Now</button>
+        </div>
+        <div class="plan-box no-prefix">
+          <h3>No Prefix</h3>
+          <div class="smooth">Smooth</div>
+          <div class="price" id="no-prefix-price">₹40</div>
+          <select id="no-prefix-duration" style="padding:10px;border:1px solid rgba(255,107,107,0.3);border-radius:8px;background:rgba(0,0,0,0.5);color:#fff;width:100%;margin:10px 0;">
+            <option value="1month" data-price="40">1 Month</option>
+            <option value="3month" data-price="100">3 Month</option>
+            <option value="6month" data-price="200">6 Month</option>
+            <option value="lifetime" data-price="400">Lifetime</option>
+          </select>
+          <p>Allow you to use XYTRIX Command without prefix, making your experience even more faster and smoother.</p>
+          <p>With No Prefix, every command becomes effortless, saving time while managing your server faster.</p>
+          <button class="buy-btn" data-plan="no-prefix">Buy Now</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="support" class="page">
+      <h2 style="color:#ff6b6b">Support</h2>
+      <p style="color:#ccc">Need help? Join our support server.</p>
+    </section>
+
+    <section id="developers" class="page" style="text-align: center;">
+      <h1 style="color:#ff6b6b;font-family:Rubik Mono One;font-size:64px;margin-bottom:12px;">DEVELOPERS</h1>
+      <p style="color:#ff0000">Meet the creators of Xytrix bot.</p>
+      <div style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap;">
+        <div class="dashboard-card" style="max-width:400px;text-align:center;padding:40px;">
+          <img src="https://cdn.discordapp.com/attachments/1434491538335072389/1434999849098416198/3afe94b1cdcf37ef7b822a3c06eb1143.webp?ex=690a5f41&is=69090dc1&hm=60fbd818767ad80ca961f799bcfc787c9b1a94a490fdaf1ab2f14afa9b9086a8&" alt="Developer" style="width:120px; height:120px; border-radius:50%; margin-bottom:20px; box-shadow:0 0 30px rgba(255,0,0,0.3)">
+          <h2 style="color:#ff6b6b;font-family:Rubik Mono One;margin-bottom:8px;">Proxyy</h2>
+          <p style="color:#ff0000;font-size:15px;margin-bottom:24px;">Owner and Lead Developer</p>
+          <a href="https://discord.com/users/458651863668228096" target="_blank">
+            <button style="background:linear-gradient(90deg,#ff4b4b,#f13);color:rgb(255, 255, 255);border:none;padding:12px 24px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px;margin:0 auto; box-shadow:0 0 20px rgba(255,75,75,0.3);">
+              <img src="https://cdn.discordapp.com/attachments/1434491538335072389/1434999849098416198/3afe94b1cdcf37ef7b822a3c06eb1143.webp?ex=690a5f41&is=69090dc1&hm=60fbd818767ad80ca961f799bcfc787c9b1a94a490fdaf1ab2f14afa9b9086a8&" alt="Developer" style="width:30px; height:30px; border-radius:50%;">
+              Contact Proxyy
+            </button>
+          </a>
+        </div>
+        <div class="dashboard-card" style="max-width:400px;text-align:center;padding:40px;">
+          <img src="https://cdn.discordapp.com/attachments/1434491538335072389/1434996888473702400/8d7b5d0bb988bb34d57ee7afab4bfd98.webp?ex=690a5c7f&is=69090aff&hm=2129eb4687d5bb8259b8b1db43949225a9d6bf11417d9282b4c5ef8f4c5b2782&" alt="Developer" style="width:120px; height:120px; border-radius:50%; margin-bottom:20px; box-shadow:0 0 30px rgba(255,0,0,0.3)">
+          <h2 style="color:#ff6b6b;font-family:Rubik Mono One;margin-bottom:8px;">Ankuu</h2>
+          <p style="color:#ccc;font-size:15px;margin-bottom:24px;">Site developer</p>
+          <a href="https://discord.com/users/1261693414408458375" target="_blank">
+            <button style="background:linear-gradient(90deg,#ff4b4b,#f13);color:white;border:none;padding:12px 24px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px;margin:0 auto; box-shadow:0 0 20px rgba(255,75,75,0.3);">
+              <img src="https://cdn.discordapp.com/attachments/1434491538335072389/1434996888473702400/8d7b5d0bb988bb34d57ee7afab4bfd98.webp?ex=690a5c7f&is=69090aff&hm=2129eb4687d5bb8259b8b1db43949225a9d6bf11417d9282b4c5ef8f4c5b2782&" alt="Developer" style="width:30px; height:30px; border-radius:50%;">
+              Contact Ankuu
+            </button>
+          </a>
+        </div>
+        <div class="dashboard-card" style="max-width:400px;text-align:center;padding:40px;">
+          <img src="https://cdn.discordapp.com/attachments/1434491538335072389/1434999128680824882/465f7054a385829bcdeef9724713d3bb.png?ex=690a5e95&is=69090d15&hm=5d6fbf90d39fb9bef7a28e4946a876a23c0772113f49c3299c8a599fe6a98a50&" alt="Developer" style="width:120px; height:120px; border-radius:50%; margin-bottom:20px; box-shadow:0 0 30px rgba(255,0,0,0.3)">
+          <h2 style="color:#ff6b6b;font-family:Rubik Mono One;margin-bottom:8px;">Manav</h2>
+          <p style="color:#ff0000;font-size:15px;margin-bottom:24px;">Owner</p>
+          <a href="https://discord.com/users/327878682314014721" target="_blank">
+            <button style="background:linear-gradient(90deg,#ff4b4b,#f13);color:rgb(255, 0, 0);border:none;padding:12px 24px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px;margin:0 auto; box-shadow:0 0 20px rgba(255,75,75,0.3);">
+              <img src="https://cdn.discordapp.com/attachments/1434491538335072389/1434999128680824882/465f7054a385829bcdeef9724713d3bb.png?ex=690a5e95&is=69090d15&hm=5d6fbf90d39fb9bef7a28e4946a876a23c0772113f49c3299c8a599fe6a98a50&" alt="Developer" style="width:30px; height:30px; border-radius:50%;">
+              Contact Manav
+            </button>
+          </a>
+        </div>
+        <div class="dashboard-card" style="max-width:400px;text-align:center;padding:40px;">
+          <img src="https://cdn.discordapp.com/attachments/1434491538335072389/1435000234395570328/fcf8863b9afa22c7457b622bdc73efa2.webp?ex=690a5f9c&is=69090e1c&hm=468903c23cded72dbc7a93bcc0cdfac01b8a4eca98e63181d3915939faaf9264&" alt="Developer" style="width:120px; height:120px; border-radius:50%; margin-bottom:20px; box-shadow:0 0 30px rgba(255,0,0,0.3)">
+          <h2 style="color:#ff6b6b;font-family:Rubik Mono One;margin-bottom:8px;">Devraj</h2>
+          <p style="color:#ff0000;font-size:15px;margin-bottom:24px;">Developer</p>
+          <a href="https://discord.com/users/419611173000970260" target="_blank">
+            <button style="background:linear-gradient(90deg,#ff0000,rgb(255, 0, 64));color:rgb(255, 69, 69);border:none;padding:12px 24px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px;margin:0 auto; box-shadow:0 0 20px rgba(255,75,75,0.3);">
+              <img src="https://cdn.discordapp.com/attachments/1434491538335072389/1435000234395570328/fcf8863b9afa22c7457b622bdc73efa2.webp?ex=690a5f9c&is=69090e1c&hm=468903c23cded72dbc7a93bcc0cdfac01b8a4eca98e63181d3915939faaf9264&" alt="Developer" style="width:30px; height:30px; border-radius:50%;">
+              Contact Devraj
+            </button>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      © <strong>Xytrix</strong> — Built with ❤️ and Discord OAuth
+
+  <script>
+    const navItems = document.querySelectorAll('nav li');
+    const pages = document.querySelectorAll('.page');
+    const commandsList = document.getElementById('commandsList');
+    const searchInput = document.getElementById('searchCommands');
+    const categorySelect = document.getElementById('categorySelect');
+
+    const commandsData = {
+      "AntiNuke": "antinuke, antinuke enable, antinuke disable, antinuke config, extraowner, extraowner set, extraowner reset, extraowner view, mainrole, mainrole add, mainrole remove, mainrole list, mainrole reset, nightmode, nightmode enable, nightmode disable, unwhitelist, whitelist, whitelistchannel, whitelistchannel add, whitelistchannel remove, whitelistchannel list, whitelistchannel reset, wlisted, whitelistreset, admin, admin add, admin remove, admin list, admin reset, mod, mod add, mod remove, mod list, mod reset",
+      "Moderation": "role, ban, chatban, chatunban, hide, hideall, ignore, ignore add, ignore remove, ignore list, ignore reset, kick, list, list admin, list bot, list inrole, list ban, list roles, list boost, list joinpos, lock, lockall, mediachannel, mediachannel set, mediachannel reset, mediachannel view, mediachannel bypass, mute, nick, nuke, prefix, purge, purgebot, purgecontains, purgeemoji, purgeimage, purgeuser, roleall, roleall status, rolebots, rolebots status, rolehumans, rolehumans status, sanatise, slowmode, snipe, temprole, temprole remove, unban, unbanall, unhide, unhideall, unlock, unlockall, unmute, unmuteall, vclock, vcunlock, warn",
+      "Utility": "steal, afk, avatar, banner, calculator, emojilist, firstmsg, serverbanner, help, invite, boostcount, membercount, ping, profile, roleicon, roleinfo, servericon, serverinfo, setboost, stats, support, uptime, userinfo",
+      "Welcomer": "autorole, autorole humans, autorole humans add, autorole humans remove, autorole humans reset, autorole bots, autorole bots add, autorole bots remove, autorole bots reset, autorole all, autorole all add, autorole all remove, autorole all reset, autorole bots, autorole list, autorole reset, welcome, welcomechannel, welcomemessage, welcomemessage autodel, welcomemessage color, welcomemessage description, welcomemessage thumbnail, welcomemessage title, welcomemessage footer, welcomemessage mainimage, welcomemessage author, welcomemessage content, welcomereset, welcometest",
+      "Ticket": "add, close, delete, remove, rename, ticketstaff, ticketstaff set, ticketstaff show, ticket, ticket setup, ticket reset, ticket list",
+      "Reaction Role": "buttonrole, buttonrole create, buttonrole remove, reactionrole, reactionrole create, reactionrole remove, embed",
+      "AI": "ai, ai activate, ai reset, ai view",
+      "Voice": "jointocreate, jointocreate setup, jointocreate reset, jointocreate view, vcdeafen, vcdeafenall, vckick, vckickall, vclist, vcmove, vcmoveall, vcmute, vcmuteall, vcrole, vcunban, vcunbanall, vcundeafen, vcundeafenall, vcunmute, vcunmuteall, voice",
+      "Customrole": "setup, setup add, setup remove, setup config, setup reset, setup list, setup reqrole",
+      "Logging": "autologs, channellog, logall, memberlog, messagelog, modlog, logreset, rolelog, showlogs, vclog",
+      "Server Activity": "addinvite, removeinvite, resetmyinvite, resetinvites, checkvoice, addvoice, removevoice, resetmyvoice, resetvoice, leaderboard, leaderboard dailymessage, leaderboard message, leaderboard invites, leaderboard voice, leaderboard dailyvoice, messages, addmessage, removemessage, resetmymessages, resetmessages, blacklistchannel, blacklistchannel add, blacklistchannel remove, blacklistchannel list, blacklistchannel reset, invites, invited, inviter, inviteinfo",
+      "Sticky Message": "stickymessage, stickymessage add, stickymessage view, stickymessage remove, stickymessage limit, stickymessage embed, stickymessage list",
+      "Advance Automod": "automod, automod bypass user, automod bypass role, automod bypass channel, automodrules, automodrules enable, automodrules disable, antilink, antilink enable, antilink disable, antilink punishment, antinsfw, antinsfw enable, antinsfw disable, antinsfw punishment, antispam, antispam enable, antispam disable, antispam punishment, antispam limit",
+      "Giveaway": "gstart, greroll, gend",
+      "Autorespond": "autoreactor, autoreactor create, autoreactor update, autoreactor delete, autoreactor setmode, autoreactor list, autoresponder, autoresponder create, autoresponder update, autoresponder delete, autoresponder setmode, autoresponder list",
+      "Fun": "dare, emojify, hug, kill, kiss, lick, paranoia, pat, quote, reaction, roast, rockpaperscissors, slap, tickle, truth, wouldyourather"
+    };
+
+    function showPage(id){
+      pages.forEach(p=>{
+        if(p.id===id){
+          p.classList.add('active');
+          window.scrollTo({top:0,behavior:'smooth'});
+        } else p.classList.remove('active');
+      });
+    }
+
+    function displayCommands(category, searchTerm = '') {
+      let commands = '';
+      if (category && commandsData[category]) {
+        const cmdArray = commandsData[category].split(', ');
+        commands = `<h3 style="color:#ff6b6b">${category}</h3>`;
+        cmdArray.forEach(cmd => {
+          commands += `<div class="command-box">${cmd}</div>`;
+        });
+      } else if (searchTerm) {
+        const allCommands = Object.values(commandsData).join(', ');
+        const filtered = allCommands.split(', ').filter(cmd => cmd.toLowerCase().includes(searchTerm.toLowerCase()));
+        commands = `<h3 style="color:#ff6b6b">Search Results</h3>`;
+        if (filtered.length > 0) {
+          filtered.forEach(cmd => {
+            commands += `<div class="command-box">${cmd}</div>`;
+          });
+        } else {
+          commands += '<p>No commands found.</p>';
+        }
+      } else {
+        commands = '<p>Select a category or search for commands.</p>';
+      }
+      commandsList.innerHTML = commands;
+    }
+
+    navItems.forEach(item=>{
+      item.addEventListener('click', ()=> showPage(item.dataset.page));
+    });
+
+    categorySelect.addEventListener('change', (e) => {
+      displayCommands(e.target.value);
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      displayCommands('', e.target.value);
+    });
+
+    document.getElementById('goDashboard').addEventListener('click', ()=> showPage('dashboard'));
+    document.getElementById('addHome').addEventListener('click', ()=> window.open('https://discord.com/oauth2/authorize?client_id=1430983658214260796','_blank'));
+    document.getElementById('addBtn').addEventListener('click', ()=> window.open('https://discord.com/oauth2/authorize?client_id=1430983658214260796','_blank'));
+    document.getElementById('loginBtn').addEventListener('click', ()=> showPage('dashboard'));
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const home = document.getElementById('home');
+      home.style.opacity=0;
+      setTimeout(()=>{home.style.transition='opacity .7s ease, transform .7s ease';home.style.opacity=1;home.style.transform='none';},80);
+    });
+
+    document.querySelectorAll('.buy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.open('https://discord.gg/coredev', '_blank');
+      });
+    });
+
+    // Update price based on selected duration
+    const proDurationSelect = document.getElementById('pro-duration');
+    const proPriceDiv = document.getElementById('pro-price');
+
+    proDurationSelect.addEventListener('change', (e) => {
+      const selectedOption = e.target.selectedOptions[0];
+      const price = selectedOption.getAttribute('data-price');
+      proPriceDiv.textContent = `₹${price}`;
+    });
+
+    const noPrefixDurationSelect = document.getElementById('no-prefix-duration');
+    const noPrefixPriceDiv = document.getElementById('no-prefix-price');
+
+    noPrefixDurationSelect.addEventListener('change', (e) => {
+      const selectedOption = e.target.selectedOptions[0];
+      const price = selectedOption.getAttribute('data-price');
+      noPrefixPriceDiv.textContent = `₹${price}`;
+    });
+  </script>
+</body>
+</html>
